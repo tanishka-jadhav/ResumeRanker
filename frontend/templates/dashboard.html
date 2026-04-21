@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeRanker - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-container">
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <span class="brand-kicker">Resume Intelligence Suite</span>
+                <h1>ResumeRanker</h1>
+            </div>
+            <ul class="navbar-menu">
+                <li class="user-info">
+                    <span class="user-label">Signed In As</span>
+                    <span class="user-name">{{ current_user.username }}</span>
+                </li>
+                <li><a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a></li>
+            </ul>
+        </nav>
+
+        <div class="dashboard-content">
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <h3>Hiring Workspace</h3>
+                    <p>Upload resumes, review ATS signals, and move from screening to action with more clarity.</p>
+                </div>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="#overview" class="active" data-section="overview">
+                            <span class="sidebar-link-label">
+                                <span class="sidebar-link-title">Overview</span>
+                                <span class="sidebar-link-subtitle">Platform snapshot</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#upload" data-section="upload">
+                            <span class="sidebar-link-label">
+                                <span class="sidebar-link-title">Upload Resume</span>
+                                <span class="sidebar-link-subtitle">Analyze new candidates</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#account" data-section="account">
+                            <span class="sidebar-link-label">
+                                <span class="sidebar-link-title">Account</span>
+                                <span class="sidebar-link-subtitle">Workspace details</span>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <div id="dashboardMessage" class="message"></div>
+                <div id="uploadToast" class="upload-toast" role="status" aria-live="polite"></div>
+
+                <section id="overview" class="dashboard-section active">
+                    <div class="overview-hero">
+                        <div class="hero-copy">
+                            <span class="eyebrow">Hiring Command Center</span>
+                            <h2>Professional resume review with clear signals and stronger decisions.</h2>
+                            <p>Screen resumes faster, surface ATS alignment instantly, and keep strengths, suggestions, and role-specific insights in one polished workflow.</p>
+                            <div class="hero-pills">
+                                <span class="hero-pill">Instant ATS readiness</span>
+                                <span class="hero-pill">Role match insights</span>
+                                <span class="hero-pill">Suggestion-driven feedback</span>
+                            </div>
+                        </div>
+
+                        <div class="hero-aside">
+                            <div class="hero-mini-card">
+                                <span>Workflow</span>
+                                <strong>Upload -> Analyze -> Refine</strong>
+                                <p>Everything from resume intake to actionable feedback stays in one interface.</p>
+                            </div>
+                            <div class="hero-mini-card">
+                                <span>Best For</span>
+                                <strong>Recruiters, founders, and hiring teams</strong>
+                                <p>Designed to make candidate screening feel organized and presentation-ready.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-container">
+                        <div class="stat-card" id="openTipsCard">
+                            <h3>Account Status</h3>
+                            <div class="stat-value">Active</div>
+                            <p>Workspace is ready for new resume reviews.</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Upload Limit</h3>
+                            <div class="stat-value">16MB</div>
+                            <p>Supports text-based resumes up to the configured size.</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Formats</h3>
+                            <div class="stat-value">4</div>
+                            <p>Upload PDF, DOC, DOCX, and TXT resume files.</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Analysis View</h3>
+                            <div class="stat-value">Live</div>
+                            <p>Get suggestions, keyword gaps, and role-fit signals after upload.</p>
+                        </div>
+                    </div>
+
+                    <div class="recent-resumes">
+                        <div class="panel-head">
+                            <div>
+                                <h3>Quick Start</h3>
+                                <p>Use this as your clean screening rhythm for every candidate resume you review.</p>
+                            </div>
+                        </div>
+                        <table class="resume-table">
+                            <thead>
+                                <tr>
+                                    <th>Step</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Open the Upload Resume tab and choose your file.</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Add a job title if you want targeted screening.</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Submit the form and watch for the success message.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="upload" class="dashboard-section">
+                    <div class="section-top">
+                        <div>
+                            <span class="eyebrow">Candidate Intake</span>
+                            <h2>Upload Resume</h2>
+                            <p>Submit a resume, attach the target role, and review strengths, keyword coverage, suggestions, and ATS readiness instantly.</p>
+                        </div>
+                    </div>
+                    <div class="upload-section">
+                        <form id="uploadForm" class="upload-form">
+                            <div class="form-group">
+                                <label for="jobTitle">Job Title</label>
+                                <input type="text" id="jobTitle" name="job_title" placeholder="e.g. Python Developer">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="resumeFile">Resume File</label>
+                                <div class="file-upload">
+                                    <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx,.txt" required>
+                                    <p id="fileUploadPrompt">Click or drag a resume file here</p>
+                                    <small>Supported formats: PDF, DOC, DOCX, TXT</small>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="uploadSubmitButton" class="btn btn-primary">Upload & Analyze</button>
+                        </form>
+
+                        <div id="analysisPanel" class="analysis-panel">
+                            <div class="analysis-header">
+                                <div>
+                                    <h3>Latest Resume Analysis</h3>
+                                    <p id="analysisFileName" class="analysis-subtitle">Upload a resume to see score, skills, and feedback here.</p>
+                                </div>
+                                <div class="analysis-actions">
+                                    <span id="analysisScoreBadge" class="score-badge score-low">0/100</span>
+                                    <button type="button" id="restartAnalysisButton" class="btn btn-secondary">Start Over</button>
+                                </div>
+                            </div>
+
+                            <div class="analysis-metrics">
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Target Role</span>
+                                    <strong id="analysisJobTitle">Not provided</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Role Match</span>
+                                    <strong id="analysisJobTitleMatch">N/A</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">ATS Readiness</span>
+                                    <strong id="analysisAtsScore">0/100</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Keyword Coverage</span>
+                                    <strong id="analysisKeywordCoverage">N/A</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Experience</span>
+                                    <strong id="analysisExperience">Not detected</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Sections Found</span>
+                                    <strong id="analysisSectionsFound">0/0</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Contact Check</span>
+                                    <strong id="analysisContact">Pending</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Extraction</span>
+                                    <strong id="analysisExtraction">Pending</strong>
+                                </div>
+                                <div class="analysis-metric-card">
+                                    <span class="analysis-label">Word Count</span>
+                                    <strong id="analysisWordCount">0</strong>
+                                </div>
+                            </div>
+
+                            <div class="analysis-block">
+                                <h4>Summary</h4>
+                                <p id="analysisSummary" class="analysis-summary">Analysis will appear after upload.</p>
+                            </div>
+
+                            <div class="analysis-grid">
+                                <div class="analysis-block list-panel">
+                                    <h4>Strengths</h4>
+                                    <ul id="analysisStrengthsList" class="analysis-feedback-list"></ul>
+                                </div>
+
+                                <div class="analysis-block list-panel">
+                                    <h4>Suggestions</h4>
+                                    <ul id="analysisSuggestionsList" class="analysis-feedback-list"></ul>
+                                </div>
+                            </div>
+
+                            <div class="analysis-block">
+                                <h4>Recommended Keywords</h4>
+                                <div id="analysisKeywords" class="analysis-skills"></div>
+                            </div>
+
+                            <div class="analysis-block">
+                                <h4>Detected Skills</h4>
+                                <div id="analysisSkills" class="analysis-skills"></div>
+                            </div>
+
+                            <div class="analysis-block">
+                                <h4>Section Coverage</h4>
+                                <div id="analysisSections" class="analysis-skills"></div>
+                            </div>
+
+                            <div class="analysis-block">
+                                <h4>Feedback</h4>
+                                <ul id="analysisFeedbackList" class="analysis-feedback-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="account" class="dashboard-section">
+                    <div class="section-top">
+                        <div>
+                            <span class="eyebrow">Workspace Profile</span>
+                            <h2>Account</h2>
+                            <p>Your recruiter workspace details and the identity currently attached to this screening dashboard.</p>
+                        </div>
+                    </div>
+                    <div class="account-card">
+                        <div class="panel-head">
+                            <div>
+                                <h3>Workspace Details</h3>
+                                <p>Keep your account information visible while you screen and analyze resumes.</p>
+                            </div>
+                        </div>
+                        <div class="account-grid">
+                            <div class="account-item">
+                                <span>Username</span>
+                                <strong>{{ current_user.username }}</strong>
+                            </div>
+                            <div class="account-item">
+                                <span>Email</span>
+                                <strong>{{ current_user.email }}</strong>
+                            </div>
+                            <div class="account-item">
+                                <span>Joined</span>
+                                <strong>{{ current_user.created_at.strftime('%d %b %Y, %I:%M %p') if current_user.created_at else 'N/A' }}</strong>
+                            </div>
+                            <div class="account-item">
+                                <span>Status</span>
+                                <strong>Active Workspace</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="resumeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeResumeModal">&times;</span>
+            <h3>Resume Upload Tips</h3>
+            <p>Use a clean PDF or DOCX file and keep it under 16MB.</p>
+            <p>Adding a job title gives the screening flow better context.</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        const navLinks = document.querySelectorAll('.sidebar-menu a');
+        const sections = document.querySelectorAll('.dashboard-section');
+        const uploadForm = document.getElementById('uploadForm');
+        const resumeFileInput = document.getElementById('resumeFile');
+        const fileUploadPrompt = document.getElementById('fileUploadPrompt');
+        const uploadSubmitButton = document.getElementById('uploadSubmitButton');
+        const resumeModal = document.getElementById('resumeModal');
+        const closeResumeModal = document.getElementById('closeResumeModal');
+        const openTipsCard = document.getElementById('openTipsCard');
+        const uploadToast = document.getElementById('uploadToast');
+        const analysisPanel = document.getElementById('analysisPanel');
+        const analysisFileName = document.getElementById('analysisFileName');
+        const analysisScoreBadge = document.getElementById('analysisScoreBadge');
+        const restartAnalysisButton = document.getElementById('restartAnalysisButton');
+        const analysisJobTitle = document.getElementById('analysisJobTitle');
+        const analysisJobTitleMatch = document.getElementById('analysisJobTitleMatch');
+        const analysisAtsScore = document.getElementById('analysisAtsScore');
+        const analysisKeywordCoverage = document.getElementById('analysisKeywordCoverage');
+        const analysisExperience = document.getElementById('analysisExperience');
+        const analysisSectionsFound = document.getElementById('analysisSectionsFound');
+        const analysisContact = document.getElementById('analysisContact');
+        const analysisExtraction = document.getElementById('analysisExtraction');
+        const analysisWordCount = document.getElementById('analysisWordCount');
+        const analysisSummary = document.getElementById('analysisSummary');
+        const analysisStrengthsList = document.getElementById('analysisStrengthsList');
+        const analysisSuggestionsList = document.getElementById('analysisSuggestionsList');
+        const analysisKeywords = document.getElementById('analysisKeywords');
+        const analysisSkills = document.getElementById('analysisSkills');
+        const analysisSections = document.getElementById('analysisSections');
+        const analysisFeedbackList = document.getElementById('analysisFeedbackList');
+        let uploadToastTimer;
+
+        function setActiveSection(sectionId) {
+            navLinks.forEach((link) => {
+                link.classList.toggle('active', link.dataset.section === sectionId);
+            });
+
+            sections.forEach((section) => {
+                section.classList.toggle('active', section.id === sectionId);
+            });
+        }
+
+        function showUploadToast(message, type = 'success') {
+            clearTimeout(uploadToastTimer);
+            uploadToast.textContent = message;
+            uploadToast.className = `upload-toast show ${type}`;
+            uploadToastTimer = setTimeout(() => {
+                uploadToast.className = 'upload-toast';
+            }, 3000);
+        }
+
+        function getScoreClass(score) {
+            if (score >= 80) return 'score-high';
+            if (score >= 60) return 'score-medium';
+            return 'score-low';
+        }
+
+        function renderTagList(container, values, variant = 'neutral', emptyMessage = 'No data available') {
+            container.innerHTML = '';
+            if (!values || !values.length) {
+                const emptyTag = document.createElement('span');
+                emptyTag.className = 'skill-tag empty';
+                emptyTag.textContent = emptyMessage;
+                container.appendChild(emptyTag);
+                return;
+            }
+
+            values.forEach((value) => {
+                const tag = document.createElement('span');
+                tag.className = `skill-tag ${variant}`;
+                tag.textContent = value;
+                container.appendChild(tag);
+            });
+        }
+
+        function renderList(container, items, emptyMessage) {
+            container.innerHTML = '';
+            if (!items || !items.length) {
+                const listItem = document.createElement('li');
+                listItem.className = 'analysis-empty';
+                listItem.textContent = emptyMessage;
+                container.appendChild(listItem);
+                return;
+            }
+
+            items.forEach((item) => {
+                const listItem = document.createElement('li');
+                listItem.textContent = item;
+                container.appendChild(listItem);
+            });
+        }
+
+        function resetAnalysisPanel() {
+            uploadForm.reset();
+            analysisPanel.classList.remove('show');
+            analysisFileName.textContent = 'Upload a resume to see score, skills, and feedback here.';
+            analysisScoreBadge.textContent = '0/100';
+            analysisScoreBadge.className = 'score-badge score-low';
+            analysisJobTitle.textContent = 'Not provided';
+            analysisJobTitleMatch.textContent = 'N/A';
+            analysisAtsScore.textContent = '0/100';
+            analysisKeywordCoverage.textContent = 'N/A';
+            analysisExperience.textContent = 'Not detected';
+            analysisSectionsFound.textContent = '0/0';
+            analysisContact.textContent = 'Pending';
+            analysisExtraction.textContent = 'Pending';
+            analysisWordCount.textContent = '0';
+            analysisSummary.textContent = 'Analysis will appear after upload.';
+            renderList(analysisStrengthsList, [], 'Strengths will appear after analysis.');
+            renderList(analysisSuggestionsList, [], 'Suggestions will appear after analysis.');
+            renderTagList(analysisKeywords, [], 'warning', 'Recommended keywords will appear after analysis.');
+            renderTagList(analysisSkills, [], 'neutral', 'Detected skills will appear after analysis.');
+            renderTagList(analysisSections, [], 'neutral', 'Section coverage will appear after analysis.');
+            renderList(analysisFeedbackList, [], 'Feedback will appear after analysis.');
+            fileUploadPrompt.textContent = 'Click or drag a resume file here';
+            uploadToast.className = 'upload-toast';
+            const dashboardMessage = document.getElementById('dashboardMessage');
+            dashboardMessage.style.display = 'none';
+            setActiveSection('upload');
+            document.getElementById('jobTitle').focus();
+        }
+
+        function renderAnalysis(resume, analysis) {
+            analysisPanel.classList.add('show');
+            analysisFileName.textContent = `Analysis for ${resume.filename}`;
+            analysisScoreBadge.textContent = `${analysis.score}/100`;
+            analysisScoreBadge.className = `score-badge ${getScoreClass(analysis.score)}`;
+            analysisJobTitle.textContent = analysis.requested_job_title || 'Not provided';
+            analysisJobTitleMatch.textContent = analysis.job_title_match === null ? 'N/A' : `${analysis.job_title_match}%`;
+            analysisAtsScore.textContent = `${analysis.ats_score || 0}/100`;
+            analysisKeywordCoverage.textContent = analysis.keyword_coverage === null ? 'N/A' : `${analysis.keyword_coverage}%`;
+            analysisExperience.textContent = analysis.experience_years ? `${analysis.experience_years}+ years` : 'Not clearly detected';
+            analysisSectionsFound.textContent = `${analysis.section_count || 0}/${analysis.section_total || 0}`;
+            analysisContact.textContent = analysis.contact_summary || 'Not available';
+            analysisExtraction.textContent = analysis.extraction_quality || 'Not available';
+            analysisWordCount.textContent = analysis.word_count || 0;
+            analysisSummary.textContent = analysis.summary || 'Analysis completed.';
+            renderList(analysisStrengthsList, analysis.strengths || [], 'No clear strengths were detected.');
+            renderList(analysisSuggestionsList, analysis.suggestions || [], 'No suggestions available.');
+            renderTagList(analysisKeywords, analysis.missing_keywords || [], 'warning', 'No high-priority missing keywords detected.');
+            renderTagList(analysisSkills, Object.keys(analysis.skills || {}), 'positive', 'No common skills detected');
+            renderTagList(analysisSections, analysis.found_sections || [], 'positive', 'No standard sections detected');
+            renderList(analysisFeedbackList, analysis.feedback_points || [], 'No feedback available.');
+
+            analysisPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        resumeFileInput.addEventListener('change', () => {
+            fileUploadPrompt.textContent = resumeFileInput.files.length
+                ? `Selected file: ${resumeFileInput.files[0].name}`
+                : 'Click or drag a resume file here';
+        });
+
+        navLinks.forEach((link) => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                setActiveSection(link.dataset.section);
+            });
+        });
+
+        uploadForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!resumeFileInput.files.length) {
+                showMessage('dashboardMessage', 'Please choose a resume file before uploading.', 'error');
+                return;
+            }
+
+            const formData = new FormData(uploadForm);
+            uploadSubmitButton.disabled = true;
+            uploadSubmitButton.textContent = 'Analyzing Resume...';
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    showMessage('dashboardMessage', data.message || 'Resume uploaded successfully.', 'success');
+                    showUploadToast(data.message || 'Resume uploaded successfully.', 'success');
+                    renderAnalysis(data.resume, data.analysis);
+                    uploadForm.reset();
+                } else {
+                    showMessage('dashboardMessage', data.message || 'Upload failed.', 'error');
+                    showUploadToast(data.message || 'Upload failed.', 'error');
+                }
+            } catch (error) {
+                showMessage('dashboardMessage', 'Upload failed. Please try again.', 'error');
+                showUploadToast('Upload failed. Please try again.', 'error');
+            } finally {
+                uploadSubmitButton.disabled = false;
+                uploadSubmitButton.textContent = 'Upload & Analyze';
+            }
+        });
+
+        restartAnalysisButton.addEventListener('click', resetAnalysisPanel);
+
+        openTipsCard.addEventListener('click', () => {
+            resumeModal.style.display = 'block';
+        });
+
+        closeResumeModal.addEventListener('click', () => {
+            resumeModal.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

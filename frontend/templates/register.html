@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeRanker - Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-shell">
+        <section class="auth-showcase">
+            <div class="auth-brand">
+                <span class="eyebrow">Professional Hiring Workspace</span>
+                <h1>Set up your screening hub</h1>
+                <p>Create your ResumeRanker account to start turning resume uploads into structured analysis, strengths, and next-step suggestions.</p>
+            </div>
+
+            <div class="auth-feature-grid">
+                <article class="feature-tile">
+                    <strong>Structured candidate review</strong>
+                    <p>Give every resume a consistent framework with scoring, ATS indicators, and smart follow-up cues.</p>
+                </article>
+                <article class="feature-tile">
+                    <strong>Cleaner recruiter flow</strong>
+                    <p>Keep uploads, analysis, and feedback inside one focused interface without spreadsheet clutter.</p>
+                </article>
+                <article class="feature-tile">
+                    <strong>Better role targeting</strong>
+                    <p>Use job-specific keyword coverage and role match signals to screen with more confidence.</p>
+                </article>
+                <article class="feature-tile">
+                    <strong>Candidate-ready suggestions</strong>
+                    <p>Share practical improvements around skills, sections, and measurable impact.</p>
+                </article>
+            </div>
+
+            <div class="auth-stats">
+                <div class="auth-stat">
+                    <strong>ATS</strong>
+                    <span>Readiness Insights</span>
+                </div>
+                <div class="auth-stat">
+                    <strong>PDF</strong>
+                    <span>Friendly Parsing</span>
+                </div>
+                <div class="auth-stat">
+                    <strong>Fast</strong>
+                    <span>Upload Feedback</span>
+                </div>
+            </div>
+
+            <p class="auth-footer-note">Set up once, then screen resumes with a calmer, clearer process every time.</p>
+        </section>
+
+        <section class="auth-panel">
+            <div class="form-container">
+                <div class="login-box">
+                    <div class="auth-card-top">
+                        <span class="eyebrow">Create Account</span>
+                        <h2>Launch your workspace</h2>
+                        <p class="tagline">Create a secure account to start uploading resumes and reviewing candidate analysis.</p>
+                    </div>
+
+                    <div id="registerMessage" class="message"></div>
+
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" required placeholder="Choose a username" autocomplete="username">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required placeholder="Enter your email" autocomplete="email">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" required placeholder="Create a password" autocomplete="new-password">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <input type="password" id="confirmPassword" name="confirm_password" required placeholder="Confirm your password" autocomplete="new-password">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                        <p class="form-footer">Already have an account? <a href="/login">Sign in here</a></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+        </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirm_password = document.getElementById('confirmPassword').value;
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, confirm_password })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    window.location.href = '/dashboard';
+                } else {
+                    showMessage('registerMessage', data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('registerMessage', 'Registration failed. Please try again.', 'error');
+            }
+        });
+        
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = 'message ' + type;
+            el.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

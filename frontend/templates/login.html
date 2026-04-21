@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeRanker - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-shell">
+        <section class="auth-showcase">
+            <div class="auth-brand">
+                <span class="eyebrow">Resume Intelligence Platform</span>
+                <h1>ResumeRanker</h1>
+                <p>Review resumes with sharper signals, cleaner workflows, and a dashboard that keeps every candidate insight in one place.</p>
+            </div>
+
+            <div class="auth-feature-grid">
+                <article class="feature-tile">
+                    <strong>AI-assisted screening</strong>
+                    <p>Surface ATS readiness, keyword coverage, and practical improvement signals instantly.</p>
+                </article>
+                <article class="feature-tile">
+                    <strong>Faster hiring workflows</strong>
+                    <p>Move from upload to analysis in one polished workspace built for recruiters and founders.</p>
+                </article>
+                <article class="feature-tile">
+                    <strong>Actionable resume insights</strong>
+                    <p>Give candidates or teams clear strengths, suggestions, and missing keyword guidance.</p>
+                </article>
+                <article class="feature-tile">
+                    <strong>Professional presentation</strong>
+                    <p>Turn raw screening into a product experience that feels deliberate and trustworthy.</p>
+                </article>
+            </div>
+
+            <div class="auth-stats">
+                <div class="auth-stat">
+                    <strong>16MB</strong>
+                    <span>Upload Limit</span>
+                </div>
+                <div class="auth-stat">
+                    <strong>4</strong>
+                    <span>Resume Formats</span>
+                </div>
+                <div class="auth-stat">
+                    <strong>1</strong>
+                    <span>Unified Workspace</span>
+                </div>
+            </div>
+
+            <p class="auth-footer-note">Built for modern recruiters, startup teams, and hiring managers who want clarity without extra friction.</p>
+        </section>
+
+        <section class="auth-panel">
+            <div class="form-container">
+                <div class="login-box">
+                    <div class="auth-card-top">
+                        <span class="eyebrow">Welcome Back</span>
+                        <h2>Sign in to your workspace</h2>
+                        <p class="tagline">Access your dashboard, upload resumes, and continue reviewing candidate insights.</p>
+                    </div>
+
+                    <div id="loginMessage" class="message"></div>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" required placeholder="Enter your username" autocomplete="username">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Login To Dashboard</button>
+                        <p class="form-footer">Don't have an account? <a href="/register">Create one now</a></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+        </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    window.location.href = '/dashboard';
+                } else {
+                    showMessage('loginMessage', data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('loginMessage', 'Login failed. Please try again.', 'error');
+            }
+        });
+        
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = 'message ' + type;
+            el.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
